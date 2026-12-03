@@ -26,15 +26,21 @@ then
     exit 1
 fi
 
+# Quake3e: {datecode (14 digits)}-{IP address OR localhost}-{mapname}
 regex_q3e='^[[:digit:]]{14}-(([[:graph:]]+\.[[:digit:]]+)|localhost)+-[[:alnum:]_-]+\.dm_68$'
+
+# OSP: {playername + gamemode + mapname}-{y.mn.d-h.m.s}
+regex_osp='^[[:graph:]]+-[[:digit:]]{4}\.[[:digit:]]{2}\.[[:digit:]]{2}-[[:digit:]]{2}\.[[:digit:]]{2}\.[[:digit:]]{2}\.dm_68$'
+
 
 ## PROGRAM START ##
 
 for file in ./rename/input/*.dm_68; do
     file=$(basename -a $file)
-    echo Old: ${file/.dm_68/}
+    echo "Old: ${file/.dm_68/}"
 
-    if [[ $file =~ $regex_q3e ]]
+    # extract date and time from filename
+    if [[ $file =~ $regex_q3e ]] # Quake3e-style named demos
     then
         y=${file:0:4}
         mn=${file:4:2}
@@ -42,6 +48,14 @@ for file in ./rename/input/*.dm_68; do
         h=${file:8:2}
         m=${file:10:2}
         s=${file:12:2}
+    elif [[ $file =~ $regex_osp ]] # OSP cg_autoAction demos
+    then
+        y=${file: -25:4}
+        mn=${file: -20:2}
+        d=${file: -17:2}
+        h=${file: -14:2}
+        m=${file: -11:2}
+        s=${file: -8:2}
     else
         echo 'Filename style not supported, skipping file!'
         echo
