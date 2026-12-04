@@ -25,11 +25,18 @@ When you have recorded server-side demos, the script expects you to copy the who
 3. Examine output files and choose what to keep.
 4. Put freshly extracted demos into `extract_highlight/input` and continue at section *Extracting highlights*.
 
-### Starting from Quake3e-style named demos
+### Starting from Quake3e/OSP-style named demos
 
 1. Put demo files in `rename/input/`.
 2. Invoke `rename.ps1` or `rename.sh`.
-3. Put freshly renamed demos into `extract_highlight/input` and continue at section  *Extracting highlights*.
+3. Put freshly renamed demos into `extract_highlight/input` and continue at section *Extracting highlights*.
+
+*The following naming styles are currently supported:*
+
+| **Naming style**                                                 | **Recorded by**                         |
+|------------------------------------------------------------------|-----------------------------------------|
+| `{datecode (14 digits)}-{server address OR localhost}-{mapname}` | quake3e (`set cl_autoRecordDemo 4`)     |
+| `{playername + gamemode + mapname}-{y.mn.d-h.m.s}`               | OSP (`cg_autoAction`, consult OSP docs) |
 
 ### Extracting highlights from renamed/extracted demos
 
@@ -43,8 +50,8 @@ When you have recorded server-side demos, the script expects you to copy the who
 
 After configuring the output paths *(see section* postprocessing\settings.json*)* this script will move all demo and clip files to the correct folder, while continuing at the last valid clip number.
 
-1. Invoke `highlight_postprocessing.ps1`
-2. The clips and demos will have moved to their respective output folders.
+1. Invoke `highlight_postprocessing.ps1`.
+2. The clips and demos will be moved to their respective output folders.
 3. Any invalid files will be put in the `postprocessing/` folder to be retrieved by the user.
 
 ## File and folder structure
