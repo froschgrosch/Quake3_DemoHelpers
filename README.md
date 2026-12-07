@@ -35,14 +35,14 @@ When you have recorded server-side demos, the script expects you to copy the who
 
 | **Naming style**                                                 | **Recorded by**                         |
 |------------------------------------------------------------------|-----------------------------------------|
-| `{datecode (14 digits)}-{server address OR localhost}-{mapname}` | quake3e (`set cl_autoRecordDemo 4`)     |
-| `{playername + gamemode + mapname}-{y.mn.d-h.m.s}`               | OSP (`cg_autoAction`, consult OSP docs) |
+| `{datecode (14 digits)}-{server address OR localhost}-{mapname}` | quake3e (`cl_autoRecordDemo 1`)         |
+| `{playername + gamemode + mapname}-year.month.day-hour.min.sec`  | OSP (`cg_autoAction`, consult OSP docs) |
 
 ### Extracting highlights from renamed/extracted demos
 
 1. Verify that the correct files are in the input folder `extract_highlight/input`.
 2. Invoke `extract_highlight.ps1` or `extract_highlight.sh`.
-3. Look at each extracted clip and decide what to do.
+3. Your existing Quake 3 instance will launch and play back the current clip automatically. Look at each extracted clip and decide what to do.
 4. The processed files can be found in `extract_highlight/output_clip` and `extract_highlight/output_demo`, respectively.
 5. *(Optional, powershell-only)*: Continue at section *Auto-move demos*.
 
@@ -175,9 +175,10 @@ An optional feature of `extract_highlight` is the config file swapping. This fea
 
 For each mod there should be a q3config file named appropiately, for example `arena.cfg` or `osp.cfg` in the *q3cfg* folder. Only files for mods contained in `q3install.allowedGames` will be considered.
 
-## Suggested binds for viewing demos
+## Suggested settings for viewing demos
 
 ```text
+// Binds
 bind 1 "toggle timescale 1 0; timescale"
 bind 2 "toggle timescale 2 0; timescale"
 bind 3 "toggle timescale 5 0; timescale"
@@ -190,4 +191,20 @@ bind b "timescale 1; demo highlight_preview; echo Playback restarted."
 bind c "quit"
 bind v "toggle s_volume 0 0.1; s_volume"
 bind s "toggle r_fastsky"
+
+// Settings
+seta s_musicvolume "0"
+seta s_volume "0"
+seta r_picmip "0"
+seta r_fastsky "1"
+seta cg_simpleItems "1"
+seta cg_draw3dIcons "1"
+
+// for RA3 (arena) only
+seta cg_enemyColor "00FFFF:00FFFF:00FF00"
+seta cg_enemyModel "tankjr/default"
+
+// for OSP only
+seta cg_enemyColors "2662"
+seta cg_enemyModel "tankjr/pm"
 ```
