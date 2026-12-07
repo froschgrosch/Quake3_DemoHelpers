@@ -44,6 +44,7 @@ function get_clip_file() {
     fi
 
     cp "./highlight/temp/$clipfile" "$demopath"
+    return
 }
 
 function read_int() {
@@ -52,6 +53,7 @@ function read_int() {
     until [[ $number =~ $regex ]]; do
         read -p 'Enter Value (+ = later, - = earlier) ? ' 'number'
     done
+    return
 }
 
 ## INITIALIZATION ##
