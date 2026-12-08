@@ -7,12 +7,15 @@
 ## FUNCTIONS ##
 
 function get_demo_data(){
+    file_b=$(basename $file)
+    echo "$file_b"
+
     udtoutput=$(zz_tools/UDT_json -a=g -c "$file")
     if [[ $? -ne 0 ]]
     then
-        echo "Return code of UDT_json is $?! Demo will be skipped."; echo
+        echo "Return code of UDT_json is $?! Moving to ./postprocessing/${demoType}_invalid/..."; echo
 
-        # mv "$file" TODO move to invalid folder
+        mv "$file" "./postprocessing/${demoType}_invalid/"
         return 1
     fi
 
@@ -24,26 +27,39 @@ function get_demo_data(){
         echo; echo "UDT_json output of $file:"
 
         echo "$udtoutput" | jq .
-        #echo 'Moving to output folder.'; echo
+        echo "Moving to ./postprocessing/${demoType}_invalid/..."; echo
 
-        # mv "$file" TODO move to invalid folder
+        mv "$file" "./postprocessing/${demoType}_invalid/"
         return 2
     fi
 
-    # demo seems ok, start extracting data
+    # check if fs_game is valid
+    gamename=$(echo "$udtoutput" | jq -r .gameStates[0].configStringValues.gamename)
+
+    if [[ ! " ${allowedGames[*]} " =~ [[:space:]]${gamename}[[:space:]] ]]
+    then
+        echo "fs_game of demo is not valid ($gamename)!"; echo
+
+        mv "$file" "./postprocessing/${demoType}_invalid/"
+        return 3
+    fi
+
+
+    # demo seems ok, start extracting more data
 
     # get player (canonical name)
     player=$(echo "$udtoutput" | jq -r .gameStates[0].demoTakerCleanName)
     player=$(jq -r --arg name "$player" '( .[] | select(.names | index($name) != null) | .names[0] ) // ($name | sub("^LPG "; ""))' ./zz_config/players.json)
 
-    # get gamename
-    gamename=$(echo "$udtoutput" | jq -r .gameStates[0].configStringValues.gamename)
-
     # get year
     year=${file_b:0:4}
 
+    # compute output path
+    outputPath=$(jq -er --arg gamename "$gamename" --arg player "$player" --arg year "$year" --arg demoType "$demoType" '.outputPath[$gamename][$demoType] | gsub("\\{0\\}"; $player) | gsub("\\{1\\}"; $year)' ./zz_config/postprocessing/settings.json) || return 4
+
     return 0
 }
+
 
 ## INITIALIZATION ##
 
@@ -82,15 +98,11 @@ fi
 
 ## PROGRAM START ##
 
-echo 'Moving demos...'
-for file in ./highlight/output_demo/*.dm_68; do
-    file_b=$(basename -a $file)
-    echo "$file_b"
+demoType="demo"
+echo "Moving ${demoType}s..."
+for file in ./highlight/output_${demoType}/*.dm_68; do
+    get_demo_data || continue
 
-    get_demo_data
-    if [[ $? -ne 0 ]]; then
-        continue
-    fi
 
     echo "Year: $year"
     echo "fs_game: $gamename"
