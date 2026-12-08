@@ -111,20 +111,42 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
 done
 
 
-echo; echo 'Moving clips...'
-for file in ./highlight/output_clip/*.dm_68; do
-    file_b=$(basename -a $file)
-    echo "$file_b"
+# create array for clip indexes
+declare -A clipIndex=()
 
-    get_demo_data
-    if [[ $? -ne 0 ]]; then
-        continue
+demoType="clip"
+echo; echo "Moving ${demoType}s..."
+for file in ./highlight/output_${demoType}/*.dm_68; do
+    get_demo_data || continue
+
+
+    # check if the clip index is already set, get it otherwise
+    if [[ ! -v clipIndex["$outputPath"] ]]
+    then
+        if [[ -d "$outputPath/" ]] # output directory exists, check for files
+        then
+            clipnum=$(ls -1 "$outputPath"/*.dm_68 2>/dev/null | tail -n 1 2>/dev/null | xargs -- basename 2>/dev/null)
+            # todo: filter valid files, this is quite a crude way to go about things...
+
+            if [[ ${PIPESTATUS[0]} -ne 0 ]] # no clips found
+            then
+                clipIndex["$outputPath"]=0
+            else
+                # get clip number
+                clipnum=${clipnum:0:4}
+
+                # assign current next number
+                clipIndex["$outputPath"]=$(( 10#$clipnum + 1 ))
+            fi
+        fi
+
+        #echo "new index: ${clipIndex["$outputPath"]}"
     fi
 
-    echo "Year: $year"
-    echo "fs_game: $gamename"
-    echo "Player: $player"
-    echo
+    printf -v newName -- '%04d_%s' "${clipIndex["$outputPath"]}" "$file_b"
+    clipIndex["$outputPath"]=$(( clipIndex["$outputPath"] + 1 ))
+
+    printf -- 'Game: "%s" - New index: %04d - Moving %s...\n\n' "$gamename" "${clipIndex["$outputPath"]}" "$file_b"
 done
 
-echo; echo 'Post-processing is finished.'
+echo 'Post-processing is finished.'
