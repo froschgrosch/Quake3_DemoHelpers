@@ -4,6 +4,9 @@
 # Licensed under GNU GPLv3. - File: highlight_postprocessing.sh           #
 ###########################################################################
 
+# Options:
+# --dry-run or -d: calculate new indexes, but don't move files and don't create new directories
+
 ## FUNCTIONS ##
 
 function get_demo_data(){
@@ -15,7 +18,7 @@ function get_demo_data(){
     then
         echo "Return code of UDT_json is $?! Moving to ./postprocessing/${demoType}_invalid/..."; echo
 
-        mv "$file" "./postprocessing/${demoType}_invalid/"
+        [[ $1 != '-d' && $1 != '--dry-run' ]] && mv "$file" "./postprocessing/${demoType}_invalid/"
         return 1
     fi
 
@@ -29,7 +32,7 @@ function get_demo_data(){
         echo "$udtoutput" | jq .
         echo "Moving to ./postprocessing/${demoType}_invalid/..."; echo
 
-        mv "$file" "./postprocessing/${demoType}_invalid/"
+        [[ $1 != '-d' && $1 != '--dry-run' ]] && mv "$file" "./postprocessing/${demoType}_invalid/"
         return 2
     fi
 
@@ -40,7 +43,7 @@ function get_demo_data(){
     then
         echo "fs_game of demo is not valid ($gamename)!"; echo
 
-        mv "$file" "./postprocessing/${demoType}_invalid/"
+        [[ $1 != '-d' && $1 != '--dry-run' ]] && mv "$file" "./postprocessing/${demoType}_invalid/"
         return 3
     fi
 
@@ -62,6 +65,12 @@ function get_demo_data(){
 
 
 ## INITIALIZATION ##
+
+# display dry-run warning message
+if [[ $1 == '-d' || $1 == '--dry-run' ]]; then
+    echo "Warning: This script has been invoked with argument \"$1\" and will be running in dry-run mode."
+    echo "No files will be moved, and no new directories will be created."; echo
+fi
 
 # check if there are files in the input folders
 ls ./highlight/output_*/*.dm_68 1> /dev/null 2>&1
@@ -148,10 +157,10 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
     get_demo_data || continue
 
     # create output folder if it does not yet exist
-    [[ -d "$outputPath/" ]] || mkdir -p -- "$outputPath/"
+    [[ $1 != '-d' && $1 != '--dry-run' ]] && [[ -d "$outputPath/" ]] || mkdir -p -- "$outputPath/"
 
-    #cp --preserve=timestamps -- "$file" "$outputPath/"
-    mv -- "$file" "$outputPath/"
+    #[[ $1 != '-d' && $1 != '--dry-run' ]] && cp --preserve=timestamps -- "$file" "$outputPath/"
+    [[ $1 != '-d' && $1 != '--dry-run' ]] && mv -- "$file" "$outputPath/"
 done
 
 
@@ -183,7 +192,7 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
             fi
         else
             # output directory does not exist, create it
-            mkdir -p -- "$outputPath/"
+            [[ $1 != '-d' && $1 != '--dry-run' ]] && mkdir -p -- "$outputPath/"
             clipIndex["$outputPath"]=0
         fi
 
@@ -195,8 +204,8 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
 
     printf -- 'Game: "%s" - New index: %04d - Moving %s...\n\n' "$gamename" "${clipIndex["$outputPath"]}" "$file_b"
 
-    #cp --preserve=timestamps -- "$file" "$outputPath/$newName"
-    mv -- "$file" "$outputPath/$newName"
+    #[[ $1 != '-d' && $1 != '--dry-run' ]] && cp --preserve=timestamps -- "$file" "$outputPath/$newName"
+    [[ $1 != '-d' && $1 != '--dry-run' ]] && mv -- "$file" "$outputPath/$newName"
 done
 
 echo 'Post-processing is finished.'
