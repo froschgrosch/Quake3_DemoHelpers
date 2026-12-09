@@ -92,9 +92,53 @@ then
     exit 1
 fi
 
-# TODO: check if the mods are installed properly
-# TODO: check if output folders exist and are writable?
+echo "Checking if output folders exist and are valid and writable..."
+readarray -t pathCheck < <(jq -r '.outputPath[][]' ./zz_config/postprocessing/settings.json 2> /dev/null)
 
+for path in "${pathCheck[@]}"; do
+    echo "Checking \"$path\"..."
+
+    if [[ $path != *'{0}'* || $path != *'{1}'* ]]; then
+       echo "Error: Output path \"$path\" does not contain both {0} and {1}!"; echo "Please check your post-processing output paths!"
+       exit 1
+    fi
+
+    # check last character
+    if [[ ${path#${path%?}} == '/' ]]; then
+       echo "Error: Output path \"$path\" has a trailing slash!"; echo "Please check your post-processing output paths!"
+       exit 1
+    fi
+
+    # This section removes directories from the back to the front, until no {0} and {1} is left. A run of this algorithm could look like this:
+    # /home/user/test/clip/{0}/{1}
+    # /home/user/test/clip/{0}/
+    # /home/user/test/clip/
+    # The last remaining directory is then checked for writability.
+
+    truncPath="$path"
+
+    # remove {0} and {1}
+    while [[ $truncPath  == *'{0}'* || $truncPath == *'{1}'* ]]; do
+
+       # check if there is still something left to remove
+        if [[ $truncPath != */* || -z $truncPath ]]; then
+            echo 'Error: Output path truncation was not successful. Path is empty after truncation!'
+            echo "Please check your post-processing output paths!"
+            echo "Original path: $path"
+            exit 1
+        fi
+
+        # truncate path
+        truncPath=${truncPath%/*}
+        #echo "$truncPath"
+    done
+
+    if [[ ! -w $truncPath ]]; then
+        echo "Error: Output path \"$truncPath\" is not writable!"
+        exit 1
+    fi
+done
+echo
 
 ## PROGRAM START ##
 
@@ -103,11 +147,11 @@ echo "Moving ${demoType}s..."
 for file in ./highlight/output_${demoType}/*.dm_68; do
     get_demo_data || continue
 
+    # create output folder if it does not yet exist
+    [[ -d "$outputPath/" ]] || mkdir -p -- "$outputPath/"
 
-    echo "Year: $year"
-    echo "fs_game: $gamename"
-    echo "Player: $player"
-    echo
+    #cp --preserve=timestamps -- "$file" "$outputPath/"
+    mv -- "$file" "$outputPath/"
 done
 
 
@@ -118,7 +162,6 @@ demoType="clip"
 echo; echo "Moving ${demoType}s..."
 for file in ./highlight/output_${demoType}/*.dm_68; do
     get_demo_data || continue
-
 
     # check if the clip index is already set, get it otherwise
     if [[ ! -v clipIndex["$outputPath"] ]]
@@ -138,6 +181,10 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
                 # assign current next number
                 clipIndex["$outputPath"]=$(( 10#$clipnum + 1 ))
             fi
+        else
+            # output directory does not exist, create it
+            mkdir -p -- "$outputPath/"
+            clipIndex["$outputPath"]=0
         fi
 
         #echo "new index: ${clipIndex["$outputPath"]}"
@@ -147,6 +194,9 @@ for file in ./highlight/output_${demoType}/*.dm_68; do
     clipIndex["$outputPath"]=$(( clipIndex["$outputPath"] + 1 ))
 
     printf -- 'Game: "%s" - New index: %04d - Moving %s...\n\n' "$gamename" "${clipIndex["$outputPath"]}" "$file_b"
+
+    #cp --preserve=timestamps -- "$file" "$outputPath/$newName"
+    mv -- "$file" "$outputPath/$newName"
 done
 
 echo 'Post-processing is finished.'
