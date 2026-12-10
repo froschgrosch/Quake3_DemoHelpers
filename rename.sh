@@ -18,6 +18,12 @@ if [ ! -x ./zz_tools/UDT_json ]; then
     exit 1
 fi
 
+# display dry-run warning message
+if [[ $1 == '-d' || $1 == '--dry-run' ]]; then
+    echo "Warning: This script has been invoked with argument \"$1\" and will be running in dry-run mode."
+    echo "No files will be renamed."; echo
+fi
+
 # check if there are files in the input folder
 ls ./rename/input/*.dm_68 1> /dev/null 2>&1
 if [ $? -eq 2 ]
@@ -68,7 +74,7 @@ for file in ./rename/input/*.dm_68; do
     then
         echo "Return code of UDT_json is $?! Demo will be skipped."; echo
 
-        mv "./rename/input/$file" ./rename/output/
+        [[ $1 != '-d' && $1 != '--dry-run' ]] && mv "./rename/input/$file" ./rename/output/
         continue
     fi
 
@@ -82,7 +88,7 @@ for file in ./rename/input/*.dm_68; do
         echo "$udtoutput" | jq .
         echo 'Moving to output folder.'; echo
 
-        mv "./rename/input/$file" ./rename/output/
+        [[ $1 != '-d' && $1 != '--dry-run' ]] && mv "./rename/input/$file" ./rename/output/
         continue
     fi
 
@@ -98,8 +104,8 @@ for file in ./rename/input/*.dm_68; do
 
     echo "New: $newname"; echo
 
-    mv ./rename/input/$file ./rename/output/$newname.dm_68
-    touch -d "$(date -Rd "$y-$mn-$d $h:$m:$s")" ./rename/output/$newname.dm_68
+    [[ $1 != '-d' && $1 != '--dry-run' ]] && mv ./rename/input/$file ./rename/output/$newname.dm_68
+    [[ $1 != '-d' && $1 != '--dry-run' ]] && touch -d "$(date -Rd "$y-$mn-$d $h:$m:$s")" ./rename/output/$newname.dm_68
 done
 
 echo 'Demo renaming is finished.'
