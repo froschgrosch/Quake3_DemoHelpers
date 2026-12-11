@@ -2,11 +2,11 @@
 
 A collection of tools to make the task of sorting demos and highlight clips easier. 
 
-The `extract_serverdemo.ps1` script uses a very slightly modified version of Chomenor's [server side recording implementation](https://github.com/Chomenor/Quake3e/tree/server_side_recording) which ignores missing pak0-pak8 files. However, the programs are independent of each other so it is not mandatory to install that binary if you do not intend to use that particular tool.
+The `extract_serverdemo.ps1` script uses a very slightly modified version of Chomenor's [server side recording implementation](https://github.com/Chomenor/Quake3e/tree/server_side_recording) which ignores missing pak0-pak8 files. However, the scripts are independent of each other so it is not mandatory to install that binary if you do not intend to use that particular tool.
 
 It IS however required to install UDT_cutter and UDT_json to ensure functionality of all scripts. The aforementioned tools can be obtained at [myT's page](https://myt.playmorepromode.com/udt/redirections/), check *windows_console_x64*,  *windows_console_x86*, *linux_console_x64* or *linux_console_x86*. The bash scripts also require the [jq](https://jqlang.org/) utility to be installed (e.g. `sudo apt install jq` for debian-based systems).
 
-The scripts for extracting demos from server-side demos and for automatic post processing are currently only available in powershell.
+The script for extracting demos from server-side demos is currently only available in powershell.
 
 ## Basic Workflow (Quick Start)
 
@@ -44,13 +44,13 @@ When you have recorded server-side demos, the script expects you to copy the who
 2. Invoke `extract_highlight.ps1` or `extract_highlight.sh`.
 3. Your existing Quake 3 instance will launch and play back the current clip automatically. Look at each extracted clip and decide what to do.
 4. The processed files can be found in `extract_highlight/output_clip` and `extract_highlight/output_demo`, respectively.
-5. *(Optional, powershell-only)*: Continue at section *Auto-move demos*.
+5. *(Optional)*: Continue at section *Auto-move demos*.
 
-### Auto-move demos to archival folder (powershell-only)
+### Auto-move demos to archival folder
 
-After configuring the output paths *(see section* postprocessing\settings.json*)* this script will move all demo and clip files to the correct folder, while continuing at the last valid clip number.
+After configuring the output paths *(see section postprocessing\settings.json)* this script will move all demo and clip files to the correct folder, while continuing at the last valid clip number.
 
-1. Invoke `highlight_postprocessing.ps1`.
+1. Invoke `highlight_postprocessing.ps1` or `highlight_postprocessing.sh`.
 2. The clips and demos will be moved to their respective output folders.
 3. Any invalid files will be put in the `postprocessing/` folder to be retrieved by the user.
 
@@ -69,7 +69,7 @@ After configuring the output paths *(see section* postprocessing\settings.json*)
 |   |---output_clip/
 |   |---output_demo/
 |
-|---postprocessing/ (powershell-only / will be auto-generated)
+|---postprocessing/
 |   |
 |   |---clip_invalid/
 |   |---demo_invalid/
@@ -147,14 +147,24 @@ If there is no output folder defined for the fs_game of a particular demo, it is
 
 #### `postprocessing\settings.json`
 
-Here the different output folders are defined. `{0}` will be substituted with the player name, `{1}` will be the year.
+Here the different output folders are defined. `{0}` will be substituted with the player name, `{1}` will be replaced by the year.
+The path must not contain a trailing slash or backslash.
 
-*Example fs_game object:*
+*Example fs_game object for Windows (note the double backslash):*
 
 ```JSON
 "arena": {
     "demo": "C:\\path\\to\\RA3_demoFolder\\{0}\\{1}",
     "clip": "C:\\path\\to\\RA3_clipFolder\\{0}\\{1}"
+}
+```
+
+*Example fs_game object for Linux:*
+
+```JSON
+"arena": {
+    "demo": "/home/user/path/to/RA3_demoFolder/{0}/{1}",
+    "clip": "/home/user/path/to/RA3_clipFolder/{0}/{1}"
 }
 ```
 
