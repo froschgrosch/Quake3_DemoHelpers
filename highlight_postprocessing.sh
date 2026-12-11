@@ -66,12 +66,6 @@ function get_demo_data(){
 
 ## INITIALIZATION ##
 
-# display dry-run warning message
-if [[ $1 == '-d' || $1 == '--dry-run' ]]; then
-    echo "Warning: This script has been invoked with argument \"$1\" and will be running in dry-run mode."
-    echo "No files will be moved, and no new directories will be created."; echo
-fi
-
 # check if there are files in the input folders
 ls ./highlight/output_*/*.dm_68 1> /dev/null 2>&1
 if [ $? -eq 2 ]
@@ -89,6 +83,15 @@ fi
 
 if [ ! -x ./zz_tools/UDT_json ]; then
     echo 'Error: UDT_json is not available at the expected path! Please refer to README.md.'
+    exit 1
+fi
+
+# display dry-run warning message
+if [[ $1 == '-d' || $1 == '--dry-run' ]]; then
+    echo "Warning: This script has been invoked with argument \"$1\" and will be running in dry-run mode."
+    echo "No files will be moved, and no new directories will be created."; echo
+elif [[ $1 != '' ]]; then
+    echo "Error: Unknown command line argument \"$1\"!"
     exit 1
 fi
 

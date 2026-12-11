@@ -14,6 +14,8 @@ All external dependencies for the scripts that you intend to use need to be inst
 It is also required to create the folder structure as detailed in the file and folder structure section (e.g. highlight, serverdemo, rename, postprocessing etc...).
 Take a look at the supplied configuration files and check what needs to be changed to fit your requirements.
 
+The bash scripts for renaming and post-processing can be invoked with the command line option `-d` or `--dry-run`. When the scripts are invoked with dry-run mode enabled, the input files will stay in place, and no new folders will be created. This is useful for testing purposes (e.g. checking if the new filenames are correct, or checking if the post-processing folders are configured correctly).
+
 After successful installation, it is possible to bulk process various types of demos as follows:
 
 ### Starting from a server-side recorded demo (powershell-only)

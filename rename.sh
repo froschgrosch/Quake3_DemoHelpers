@@ -4,6 +4,9 @@
 # Licensed under GNU GPLv3. - File: rename.sh                             #
 ###########################################################################
 
+# Options:
+# --dry-run or -d: calculate new names, but don't rename demos
+
 ## INITIALIZATION ##
 
 # check if all external dependencies are available
@@ -22,6 +25,9 @@ fi
 if [[ $1 == '-d' || $1 == '--dry-run' ]]; then
     echo "Warning: This script has been invoked with argument \"$1\" and will be running in dry-run mode."
     echo "No files will be renamed."; echo
+elif [[ $1 != '' ]]; then
+    echo "Error: Unknown command line argument \"$1\"!"
+    exit 1
 fi
 
 # check if there are files in the input folder
